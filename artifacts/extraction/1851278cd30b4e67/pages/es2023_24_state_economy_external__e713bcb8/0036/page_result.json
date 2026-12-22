@@ -1,0 +1,23 @@
+{
+  "document_id": "es2023_24_state_economy_external__e713bcb8",
+  "filename": "es2023-24_state_economy_external.pdf",
+  "relative_path": "es2023-24_state_economy_external.pdf",
+  "page_index": 35,
+  "pdf_page": 36,
+  "printed_page": null,
+  "width_pt": 576.0,
+  "height_pt": 792.0,
+  "rotation_deg": 0,
+  "routes": [
+    "layout",
+    "review"
+  ],
+  "status": "skipped_blank",
+  "reason": "confirmed_blank_page",
+  "elapsed_ms": 0.0,
+  "peak_rss_mb": 559792.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": []
+}

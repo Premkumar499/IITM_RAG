@@ -1,0 +1,10 @@
+{
+  "document_id": "annexure_scanned__dda1ae2b",
+  "pdf_page": 15,
+  "status": "failed",
+  "source_sha256": "39711c2bb1193298f1ae2bcfa15121c6751917ae87b4aee1ee02585b1747b579",
+  "config_fingerprint": "33ef320087210481",
+  "schema_version": "2.0.0",
+  "evidence_count": 0,
+  "committed_at_utc": "2026-12-22T14:25:08.057499+00:00"
+}

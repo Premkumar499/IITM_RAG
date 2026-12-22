@@ -1,0 +1,23 @@
+{
+  "document_id": "cag_report32_unexplained_transactions__df0a08ff",
+  "filename": "cag_report32_unexplained_transactions.pdf",
+  "relative_path": "cag_report32_unexplained_transactions.pdf",
+  "page_index": 131,
+  "pdf_page": 132,
+  "printed_page": null,
+  "width_pt": 595.32,
+  "height_pt": 841.92,
+  "rotation_deg": 0,
+  "routes": [
+    "layout",
+    "review"
+  ],
+  "status": "skipped_blank",
+  "reason": "confirmed_blank_page",
+  "elapsed_ms": 0.0,
+  "peak_rss_mb": 510000.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": []
+}

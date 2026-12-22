@@ -1,0 +1,34 @@
+{
+  "document_id": "annexure_scanned__dda1ae2b",
+  "filename": "annexure_scanned.pdf",
+  "relative_path": "annexure_scanned.pdf",
+  "page_index": 19,
+  "pdf_page": 20,
+  "printed_page": null,
+  "width_pt": 595.68,
+  "height_pt": 841.92,
+  "rotation_deg": 0,
+  "routes": [
+    "layout",
+    "ocr"
+  ],
+  "status": "failed",
+  "reason": "ModelUnavailableError: Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+  "elapsed_ms": 18.91,
+  "peak_rss_mb": 482912.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": [
+    {
+      "run_id": "1851278cd30b4e67",
+      "document_id": "annexure_scanned__dda1ae2b",
+      "pdf_page": 20,
+      "region_id": null,
+      "stage": "page_processing",
+      "error_type": "ModelUnavailableError",
+      "message": "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+      "context": {}
+    }
+  ]
+}

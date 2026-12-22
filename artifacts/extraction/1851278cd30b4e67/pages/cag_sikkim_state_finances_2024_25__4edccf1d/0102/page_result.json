@@ -1,0 +1,35 @@
+{
+  "document_id": "cag_sikkim_state_finances_2024_25__4edccf1d",
+  "filename": "cag_sikkim_state_finances_2024-25.pdf",
+  "relative_path": "cag_sikkim_state_finances_2024-25.pdf",
+  "page_index": 101,
+  "pdf_page": 102,
+  "printed_page": "80",
+  "width_pt": 629.29,
+  "height_pt": 875.91,
+  "rotation_deg": 0,
+  "routes": [
+    "native_text",
+    "layout",
+    "table"
+  ],
+  "status": "failed",
+  "reason": "ModelUnavailableError: Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+  "elapsed_ms": 13.28,
+  "peak_rss_mb": 524896.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": [
+    {
+      "run_id": "1851278cd30b4e67",
+      "document_id": "cag_sikkim_state_finances_2024_25__4edccf1d",
+      "pdf_page": 102,
+      "region_id": null,
+      "stage": "page_processing",
+      "error_type": "ModelUnavailableError",
+      "message": "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+      "context": {}
+    }
+  ]
+}

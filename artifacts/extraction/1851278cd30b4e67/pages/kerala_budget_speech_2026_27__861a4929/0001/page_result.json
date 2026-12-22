@@ -1,0 +1,35 @@
+{
+  "document_id": "kerala_budget_speech_2026_27__861a4929",
+  "filename": "kerala_budget_speech_2026-27.pdf",
+  "relative_path": "kerala_budget_speech_2026-27.pdf",
+  "page_index": 0,
+  "pdf_page": 1,
+  "printed_page": null,
+  "width_pt": 539.39,
+  "height_pt": 760.49,
+  "rotation_deg": 0,
+  "routes": [
+    "layout",
+    "visual",
+    "review"
+  ],
+  "status": "failed",
+  "reason": "ModelUnavailableError: Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+  "elapsed_ms": 59.21,
+  "peak_rss_mb": 597824.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": [
+    {
+      "run_id": "1851278cd30b4e67",
+      "document_id": "kerala_budget_speech_2026_27__861a4929",
+      "pdf_page": 1,
+      "region_id": null,
+      "stage": "page_processing",
+      "error_type": "ModelUnavailableError",
+      "message": "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+      "context": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "document_id": "kerala_budget_in_brief_2026_27__99f5acf4",
+  "filename": "kerala_budget_in_brief_2026-27.pdf",
+  "relative_path": "kerala_budget_in_brief_2026-27.pdf",
+  "page_index": 2,
+  "pdf_page": 3,
+  "printed_page": null,
+  "width_pt": 595.32,
+  "height_pt": 841.92,
+  "rotation_deg": 0,
+  "routes": [
+    "layout",
+    "review"
+  ],
+  "status": "skipped_blank",
+  "reason": "confirmed_blank_page",
+  "elapsed_ms": 0.01,
+  "peak_rss_mb": 567152.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": []
+}

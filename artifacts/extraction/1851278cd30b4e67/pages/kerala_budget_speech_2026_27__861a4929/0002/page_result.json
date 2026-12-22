@@ -1,0 +1,23 @@
+{
+  "document_id": "kerala_budget_speech_2026_27__861a4929",
+  "filename": "kerala_budget_speech_2026-27.pdf",
+  "relative_path": "kerala_budget_speech_2026-27.pdf",
+  "page_index": 1,
+  "pdf_page": 2,
+  "printed_page": null,
+  "width_pt": 539.39,
+  "height_pt": 760.49,
+  "rotation_deg": 0,
+  "routes": [
+    "layout",
+    "review"
+  ],
+  "status": "skipped_blank",
+  "reason": "confirmed_blank_page",
+  "elapsed_ms": 0.0,
+  "peak_rss_mb": 597824.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": []
+}

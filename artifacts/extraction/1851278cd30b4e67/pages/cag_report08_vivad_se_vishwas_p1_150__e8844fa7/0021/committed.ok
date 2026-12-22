@@ -1,0 +1,10 @@
+{
+  "document_id": "cag_report08_vivad_se_vishwas_p1_150__e8844fa7",
+  "pdf_page": 21,
+  "status": "failed",
+  "source_sha256": "5fd158addb6aa1c4e4994265f6e6f95f31cfa2f0bd1417816373849332310f52",
+  "config_fingerprint": "33ef320087210481",
+  "schema_version": "2.0.0",
+  "evidence_count": 0,
+  "committed_at_utc": "2026-12-22T14:25:08.319284+00:00"
+}

@@ -1,0 +1,130 @@
+{
+  "run_id": "1851278cd30b4e67",
+  "created_at_utc": "2026-12-22T14:25:05.562655+00:00",
+  "schema_version": "2.0.0",
+  "code_version": "0.1.0",
+  "config_fingerprint": "33ef320087210481",
+  "inspection_run_id": "6469f9fd81114c86abcade1fefa99668",
+  "expected_document_count": 10,
+  "expected_page_count": 1020,
+  "config": {
+    "input_dir": "Data",
+    "inspection_dir": "artifacts/inspection",
+    "output_root": "artifacts/extraction",
+    "layout_backend": "docling_heron_onnx",
+    "layout_model_dir": null,
+    "ocr_backend": "paddleocr_vl_1_6",
+    "chart_backend": "paddleocr_vl_1_6",
+    "table_backend": "pdfplumber",
+    "vlm_fallback_backend": "qwen3_5_4b",
+    "device": "cpu",
+    "native_render_dpi": 150,
+    "scan_render_dpi": 300,
+    "max_retry_dpi": 400,
+    "crop_padding_pt": 8.0,
+    "duplicate_iou_threshold": 0.85,
+    "gpu_batch_size": 1,
+    "cpu_workers": 1,
+    "unload_vlm_between_models": true,
+    "schema_version": "2.0.0",
+    "code_version": "0.1.0",
+    "bbox_space": "pdf_points_top_left"
+  },
+  "models": {
+    "layout": {
+      "name": "docling_heron_onnx",
+      "version": "configured",
+      "device": "cpu"
+    },
+    "ocr": {
+      "name": "paddleocr_vl_1_6",
+      "version": "0.9B-configured",
+      "device": "cpu"
+    },
+    "chart": {
+      "name": "paddleocr_vl_1_6",
+      "version": "0.9B-configured",
+      "device": "cpu"
+    },
+    "table": {
+      "name": "pdfplumber"
+    },
+    "vlm_fallback": {
+      "name": "qwen3_5_4b",
+      "version": "Qwen/Qwen3.5-4B"
+    }
+  },
+  "documents": {
+    "annexure_scanned__dda1ae2b": {
+      "filename": "annexure_scanned.pdf",
+      "relative_path": "annexure_scanned.pdf",
+      "sha256": "39711c2bb1193298f1ae2bcfa15121c6751917ae87b4aee1ee02585b1747b579",
+      "size_bytes": 7642569,
+      "page_count": 20
+    },
+    "cag_report08_vivad_se_vishwas_p1_150__e8844fa7": {
+      "filename": "cag_report08_vivad_se_vishwas_p1-150.pdf",
+      "relative_path": "cag_report08_vivad_se_vishwas_p1-150.pdf",
+      "sha256": "5fd158addb6aa1c4e4994265f6e6f95f31cfa2f0bd1417816373849332310f52",
+      "size_bytes": 2441407,
+      "page_count": 150
+    },
+    "cag_report32_unexplained_transactions__df0a08ff": {
+      "filename": "cag_report32_unexplained_transactions.pdf",
+      "relative_path": "cag_report32_unexplained_transactions.pdf",
+      "sha256": "ec9a6d31fa0d606863fefbde79633744065cbbc146b96625fb8d39b1630fe489",
+      "size_bytes": 2559397,
+      "page_count": 140
+    },
+    "cag_sikkim_state_finances_2024_25__4edccf1d": {
+      "filename": "cag_sikkim_state_finances_2024-25.pdf",
+      "relative_path": "cag_sikkim_state_finances_2024-25.pdf",
+      "sha256": "bab0baff7adecc7d096501c3fb06bf263bae7c0f225aa05d112dc3d290613afc",
+      "size_bytes": 13442106,
+      "page_count": 147
+    },
+    "es2023_24_money_prices__32e81e55": {
+      "filename": "es2023-24_money_prices.pdf",
+      "relative_path": "es2023-24_money_prices.pdf",
+      "sha256": "7ec1e4a64bebff357dc36627122fb2e78ed0b01fb2e427f04ae6b7a56110d7a9",
+      "size_bytes": 2337366,
+      "page_count": 66
+    },
+    "es2023_24_state_economy_external__e713bcb8": {
+      "filename": "es2023-24_state_economy_external.pdf",
+      "relative_path": "es2023-24_state_economy_external.pdf",
+      "sha256": "a30868e574a987e587add56388facef994f66a3526f8e2a21a3eccaba21ef1a0",
+      "size_bytes": 2993014,
+      "page_count": 88
+    },
+    "es2024_25_money_prices_organizer_modifie__5305829b": {
+      "filename": "es2024-25_money_prices_ORGANIZER-MODIFIED.pdf",
+      "relative_path": "es2024-25_money_prices_ORGANIZER-MODIFIED.pdf",
+      "sha256": "88077e1f41aa93325c551271480eeb586b62dc5f6105410c893863c44d905fe4",
+      "size_bytes": 2130732,
+      "page_count": 60
+    },
+    "es2024_25_state_economy_external__6e81d3c9": {
+      "filename": "es2024-25_state_economy_external.pdf",
+      "relative_path": "es2024-25_state_economy_external.pdf",
+      "sha256": "015c63cb7d61961c4cc630b94d8afc625a676dcf1a7f09331f599d75a17ee3e5",
+      "size_bytes": 2759956,
+      "page_count": 72
+    },
+    "kerala_budget_in_brief_2026_27__99f5acf4": {
+      "filename": "kerala_budget_in_brief_2026-27.pdf",
+      "relative_path": "kerala_budget_in_brief_2026-27.pdf",
+      "sha256": "1019cab4197c004ef27cec0efc7caaee9be6acaeba0a70c1110f285619a7208f",
+      "size_bytes": 15703384,
+      "page_count": 138
+    },
+    "kerala_budget_speech_2026_27__861a4929": {
+      "filename": "kerala_budget_speech_2026-27.pdf",
+      "relative_path": "kerala_budget_speech_2026-27.pdf",
+      "sha256": "6886c2cff82d3bf9f50f4af693a1921473d2aa9c2d7274c505d560d21b44feaa",
+      "size_bytes": 3069437,
+      "page_count": 139
+    }
+  },
+  "sample_only": false
+}

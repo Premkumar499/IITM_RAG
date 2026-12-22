@@ -1,0 +1,10 @@
+{
+  "document_id": "cag_report32_unexplained_transactions__df0a08ff",
+  "pdf_page": 80,
+  "status": "failed",
+  "source_sha256": "ec9a6d31fa0d606863fefbde79633744065cbbc146b96625fb8d39b1630fe489",
+  "config_fingerprint": "33ef320087210481",
+  "schema_version": "2.0.0",
+  "evidence_count": 0,
+  "committed_at_utc": "2026-12-22T14:25:10.323822+00:00"
+}

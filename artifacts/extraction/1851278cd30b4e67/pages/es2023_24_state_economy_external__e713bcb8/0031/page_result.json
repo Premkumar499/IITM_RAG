@@ -1,0 +1,34 @@
+{
+  "document_id": "es2023_24_state_economy_external__e713bcb8",
+  "filename": "es2023-24_state_economy_external.pdf",
+  "relative_path": "es2023-24_state_economy_external.pdf",
+  "page_index": 30,
+  "pdf_page": 31,
+  "printed_page": "31",
+  "width_pt": 576.0,
+  "height_pt": 792.0,
+  "rotation_deg": 0,
+  "routes": [
+    "native_text",
+    "layout"
+  ],
+  "status": "failed",
+  "reason": "ModelUnavailableError: Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+  "elapsed_ms": 7.8,
+  "peak_rss_mb": 559792.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": [
+    {
+      "run_id": "1851278cd30b4e67",
+      "document_id": "es2023_24_state_economy_external__e713bcb8",
+      "pdf_page": 31,
+      "region_id": null,
+      "stage": "page_processing",
+      "error_type": "ModelUnavailableError",
+      "message": "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+      "context": {}
+    }
+  ]
+}

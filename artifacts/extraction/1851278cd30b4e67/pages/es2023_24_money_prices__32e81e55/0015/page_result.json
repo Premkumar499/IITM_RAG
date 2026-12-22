@@ -1,0 +1,34 @@
+{
+  "document_id": "es2023_24_money_prices__32e81e55",
+  "filename": "es2023-24_money_prices.pdf",
+  "relative_path": "es2023-24_money_prices.pdf",
+  "page_index": 14,
+  "pdf_page": 15,
+  "printed_page": "51",
+  "width_pt": 576.0,
+  "height_pt": 792.0,
+  "rotation_deg": 0,
+  "routes": [
+    "native_text",
+    "layout"
+  ],
+  "status": "failed",
+  "reason": "ModelUnavailableError: Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+  "elapsed_ms": 8.12,
+  "peak_rss_mb": 559312.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": [
+    {
+      "run_id": "1851278cd30b4e67",
+      "document_id": "es2023_24_money_prices__32e81e55",
+      "pdf_page": 15,
+      "region_id": null,
+      "stage": "page_processing",
+      "error_type": "ModelUnavailableError",
+      "message": "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+      "context": {}
+    }
+  ]
+}

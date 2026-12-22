@@ -1,0 +1,34 @@
+{
+  "document_id": "cag_report32_unexplained_transactions__df0a08ff",
+  "filename": "cag_report32_unexplained_transactions.pdf",
+  "relative_path": "cag_report32_unexplained_transactions.pdf",
+  "page_index": 15,
+  "pdf_page": 16,
+  "printed_page": "2",
+  "width_pt": 595.32,
+  "height_pt": 841.92,
+  "rotation_deg": 0,
+  "routes": [
+    "native_text",
+    "layout"
+  ],
+  "status": "failed",
+  "reason": "ModelUnavailableError: Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+  "elapsed_ms": 7.46,
+  "peak_rss_mb": 509824.0,
+  "peak_vram_mb": null,
+  "regions": [],
+  "evidence": [],
+  "errors": [
+    {
+      "run_id": "1851278cd30b4e67",
+      "document_id": "cag_report32_unexplained_transactions__df0a08ff",
+      "pdf_page": 16,
+      "region_id": null,
+      "stage": "page_processing",
+      "error_type": "ModelUnavailableError",
+      "message": "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download.",
+      "context": {}
+    }
+  ]
+}
