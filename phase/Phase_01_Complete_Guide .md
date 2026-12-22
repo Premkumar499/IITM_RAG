@@ -19,6 +19,10 @@ The previous inspection reportedly covered 10 PDFs and 1,020 pages. Treat these 
 
 ## Step 1 — Review the project
 
+**Evaluate:** Check the active environment, baseline tests, existing output schemas and any worker consuming the inventories.
+
+**Accept:** Record the baseline and identify the actual input and output paths. Keep working modules and Phase 2 assets intact. Use a separate staging directory for every validation run. Do not replace live inventories.
+
 Open the repository in Antigravity. Read the README, dependency file, inspector, tests and previous inventories. Run the existing tests first. Identify missing fields or checks before editing anything.
 
 An earlier inspection used Python 3.13.7, pypdfium2 5.16.0 and pytest 8.2.2 on a different machine. These are reference versions only. Verify the active environment. Preserve working dependencies. Use Python standard library modules and pypdfium2 for inspection. No model download, Groq key or database is required.
@@ -55,6 +59,10 @@ Keep the existing inspector as the entry point. Split out routing and evaluation
 
 ## Step 2 — Discover and identify PDFs
 
+**Evaluate:** Reconcile each discovered relative path with exactly one document record. Compare before/after hashes.
+
+**Accept:** All 10 original PDFs open and have positive page counts. No skipped source or duplicate document ID. Identical bytes under different names are reported without losing either citation path.
+
 - Scan the configured input directory recursively for PDF files, case-insensitively, in deterministic relative-path order.
 - Exclude practice questions, answers, notes and generated artifacts. Never copy or modify source PDFs.
 - Record each original filename, relative path, byte size and streaming SHA-256 digest. Use the digest to detect duplicate content. Keep every original path for citations.
@@ -62,6 +70,10 @@ Keep the existing inspector as the entry point. Split out routing and evaluation
 - Open each PDF independently. Record page count, status and readable errors for corrupt or locked files. Continue with other documents. Do not treat a failed file as a zero-page success.
 
 ## Step 3 — Inspect each page
+
+**Evaluate:** Compare expected page numbers per file against the actual set, checking duplicates before conversion to a set.
+
+**Accept:** All 1,020 expected pages are inspected exactly once, with no errors. Physical page equals index plus one. Successful pages have finite positive dimensions and a known coordinate convention. A recorded failure contributes to accounting but does not count as success.
 
 Use PDFium to inspect one page at a time. Release page and text handles promptly. Avoid keeping full-resolution images for the entire corpus in RAM.
 
@@ -81,6 +93,10 @@ Preserve geometry for highlighting later. Use a documented top-left page coordin
 
 ## Step 4 — Flag content types
 
+**Evaluate:** Test the 49/50 character boundary, broken text, vector-only graphics, scanned pages and caption references in prose.
+
+**Accept:** All classification fixtures pass. Preserve multiple candidates for mixed pages. Unknown signals stay unknown. No page is discarded because of character count alone.
+
 Use separate fields for the page's text source and its content. A digital page may include both native text and two image-based charts.
 
 | Observed signal | Candidate interpretation | What remains uncertain |
@@ -96,6 +112,10 @@ Use fewer than 50 stripped native characters as an initial **low-text flag** to 
 
 ## Step 5 — Assign routes for Phase 2
 
+**Evaluate:** Compare routes and reasons on the four review pages in Step 7 and the synthetic test set.
+
+**Accept:** Every inspected page includes layout. No unknown route names. Every review item has a reason and a next action. The scanned sample reaches OCR and the mixed sample retains text and visual routes.
+
 Use a small Python function that accepts page signals and returns a list of routes and reasons. Routes can coexist.
 
 | Route | Trigger | Phase 2 action |
@@ -110,6 +130,10 @@ Use a small Python function that accepts page signals and returns a list of rout
 Phase 1 records instructions only. Phase 2 can add routes when layout detection finds unseen figures or tables. Keep OCR, model inference, full extraction, chunking, embeddings, retrieval and generation outside this phase.
 
 ## Step 6 — Save local artifacts
+
+**Evaluate:** Reload all outputs and reconcile totals, keys and run IDs. Simulate interruption before publishing the summary.
+
+**Accept:** All files parse, every reference resolves, summaries match the underlying records and incomplete runs cannot replace a good run. Empty queues are valid empty JSONL files. Write the summary last as the completion marker.
 
 | File | Required contents |
 |---|---|
@@ -139,6 +163,10 @@ Example page-record excerpt for a known mixed page. This illustrates routing and
 ~~~
 
 ## Step 7 — Evaluate before moving on
+
+**Evaluate:** Execute tests, check the four review pages and compare two independent runs using identical configuration.
+
+**Accept:** Every mandatory gate passes. Record failed checks with actual evidence. A missing mandatory check is PENDING, never PASS.
 
 ### Automated acceptance checks
 
@@ -171,6 +199,12 @@ For each reviewed content type, report precision = correct flags / all flags and
 
 ## Step 8 — Handoff
 
+**Evaluate:** Dry-read the staged outputs with the existing Phase 2 input contract. No model execution is required.
+
+**Accept:** All IDs and source paths resolve. No required field is missing. Report incompatible fields before publication. Do not restart Phase 2 or change an active run.
+
+**Compatibility:** Preserve the current PP-StructureV3, PaddleOCR and PP-Chart2Table configuration if already running. The model references here describe future routing options. Do not replace working models during inspection.
+
 **Next pipeline, for planning only:** PDFium rendering → Docling Heron ONNX layout detection → region cropping → native text or table extraction where reliable, PaddleOCR-VL-1.6 for scans and chart regions → structured evidence with page coordinates.
 
 The target GPU for Phase 2 is an RTX 4050 with 6 GB VRAM. Begin with one crop per batch. Measure peak VRAM and latency on the four review pages before scaling. Run Qwen3.5-4B separately only if complex visual reasoning is required. Model fit has not been verified. Phase 1 runs on CPU and should not load either model.
@@ -179,14 +213,107 @@ Give Phase 2 the document inventory, page inventory, review queue and original P
 
 ---
 
-## Copy-paste development prompt for Antigravity
+## Reusable Python examples
 
-Copy this entire section into Antigravity. Attach this Markdown file for the detailed acceptance criteria.
+These are reference functions for integration into existing modules. Keep existing public names and compatible data contracts. Use explicit booleans for observed signals. Leave uncertain signals as None.
+
+~~~python
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+
+
+def hash_file(path: Path) -> str:
+    """Read in bounded blocks so large reports do not fill memory."""
+    digest = sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def choose_routes(*, usable_text: bool | None, scan: bool | None,
+                  table: bool | None, visual: bool | None,
+                  image_text: bool | None = None) -> dict[str, str]:
+    """Return routes with reasons for a successfully inspected page."""
+    routes = {"layout": "baseline_layout_check"}
+    if usable_text:
+        routes["native_text"] = "usable_text_layer"
+    if scan or image_text or usable_text is False:
+        routes["ocr"] = "scan_or_image_text_or_unreliable_native_text"
+    if table:
+        routes["table"] = "table_candidate"
+    if visual:
+        routes["visual"] = "figure_candidate"
+    if None in (usable_text, scan, table, visual, image_text):
+        routes["review"] = "missing_signals"
+    elif not any((usable_text, scan, table, visual, image_text)):
+        routes["review"] = "possible_blank_or_unreadable"
+    return routes
+
+
+def check_page_numbers(expected: int, observed: list[int]) -> dict[str, list[int]]:
+    """Detect omissions even when duplicates keep the total count unchanged."""
+    if expected < 1:
+        raise ValueError("Expected a positive page count")
+    counts = Counter(observed)
+    required = set(range(1, expected + 1))
+    return {
+        "missing": sorted(required - counts.keys()),
+        "unexpected": sorted(counts.keys() - required),
+        "duplicates": sorted(p for p, count in counts.items() if count > 1),
+    }
+~~~
+
+Serialize route keys into the routes list and values into reason_codes. Preserve the mapping if supported. Use review flags for uncertainty rather than treating every route as a confirmed extraction task.
+
+## Engineering and recovery checklist
+
+| Failure or risk | Required behavior | Test evidence |
+|---|---|---|
+| Input directory missing or empty | Return a nonzero exit status and an actionable message | No false empty success |
+| Malformed, locked or unreadable PDF | Record document failure and continue with independent files | Healthy files still inspected |
+| Text layer missing | Distinguish an empty layer from an exception | OCR candidates retain their source |
+| Unexpected page exception | Record document ID, page, operation and exception type. Release resources in finally blocks | Later pages still attempted |
+| Duplicate or renamed input | Preserve citation paths and report content matches | Two paths, independent records |
+| Rotated or cropped page | Preserve source geometry including rotation and crop offsets when available | No invented highlight coordinates |
+| Write error or interrupted execution | Leave the last complete run intact and mark staging incomplete | Reload previous output successfully |
+| Changed source during inspection | Invalidate affected results and report changed hashes | No mixed-version handoff |
+| Incompatible downstream schema | Report missing fields and provide a migration plan | No silent breaking changes |
+
+Keep logs concise. Record run ID, document ID, physical page, stage, exception category and elapsed time. Do not log full PDF text, private paths or secrets. Use process isolation if parallelizing PDFium. Start sequentially. Measure elapsed time and peak memory when available. Document unavailable measurements instead of estimating them.
+
+## Evaluation record and handoff rule
+
+~~~json
+{
+  "check": "physical_page_coverage",
+  "expected": 1020,
+  "observed": null,
+  "status": "PENDING",
+  "evidence": [],
+  "next_action": "Compare each document's expected page range with the staged inventory"
+}
+~~~
+
+This is an unexecuted example. Report overall FAIL if any mandatory check fails, otherwise PENDING if any mandatory check lacks evidence, otherwise PASS. Deferred OCR and layout checks belong to Phase 2 and do not block Phase 1 when routed correctly. Keep errors distinct from deferred checks.
+
+## Antigravity prompts
+
+Attach this guide. Run A first, B only for missing work, then C for independent verification.
+
+### Prompt A — Read-only audit
+
+~~~text
+Audit Phase 1 of the CIT PS03 repository using this guide. Inspect source, tests, existing inventories, README, configuration and downstream readers. Identify any live extraction worker and which paths it reads. Report unknown if you cannot see its host. Do not modify files, install dependencies, launch a competing job or interrupt ongoing work. Map each of the eight stage gates to existing evidence. Return PASS, FAIL or PENDING, exact gaps and the smallest changes needed. If everything is present, proceed to verification rather than rebuilding.
+~~~
+
+### Prompt B — Implement missing inspection work
 
 ~~~text
 Act as a senior Python data engineer. Implement or complete Phase 1 only of my CIT PS03 multimodal RAG project: dataset inspection, profiling, extraction routing and evaluation.
 
-First inspect the repository, Data/ directory, README, dependency files, current inspection modules, tests and generated inventories. Run existing tests and report the baseline. Reuse the working inspector. If Phase 1 already exists, implement only the missing checks. Do not overwrite unrelated work or duplicate data.
+First inspect the repository, Data/ directory, README, dependency files, current inspection modules, tests and generated inventories. Run existing tests in isolation using temporary output paths and report the baseline. Reuse the working inspector. If Phase 1 already exists, implement only the missing checks. Do not overwrite unrelated work or duplicate data.
 
 Use local files only. Use pypdfium2, Python standard library and pytest. Preserve compatible installed versions. Do not install OCR or LLM models, call external APIs, add a database or implement later RAG phases.
 
@@ -195,7 +322,7 @@ Work in this order:
 2. Inspect each page independently. Record physical page number starting at 1, page index starting at 0, optional printed label, dimensions, rotation, text length, text quality, available raster/vector signals, caption identifiers and inspection errors. Release page resources promptly.
 3. Flag page source and multiple possible content types separately. Use short text as a warning only. Distinguish scans, possible blanks and mixed pages. Record uncertainty. Never fabricate missing coordinates, classifications or confidence scores.
 4. Assign native_text, layout, table, visual, ocr and review routes using understandable rules. Support multiple routes per page. Send every inspected page to layout in the baseline. Record reasons. OCR and layout verification remain pending for Phase 2.
-5. Save document_inventory.json, page_inventory.jsonl, inspection_summary.json, review_queue.jsonl and evaluation.json. Reuse existing output paths. Ensure reruns are safe and deterministic.
+5. Save document_inventory.json, page_inventory.jsonl, inspection_summary.json, review_queue.jsonl and evaluation.json. Preserve existing public paths and schemas. Write validation outputs into separate staging directories. Ensure reruns are safe and deterministic.
 6. Validate all acceptance checks from this guide. Test the original dataset with 10 PDFs and 1,020 pages as reference counts. Derive observed counts from the actual files. Do not force matches. Keep practice_questions.jsonl and practice_answers.jsonl outside processing.
 7. Run tests and the full inspection twice. Compare stable fields. Review the four example pages in the guide if visual inspection is available. Mark unavailable checks pending. Do not claim a pass without evidence.
 
@@ -218,3 +345,11 @@ At completion report:
 
 Stop after the Phase 1 report. Do not implement Phase 2.
 ~~~
+### Prompt C — Independent evaluation and release decision
+
+~~~text
+Validate Phase 1 only. Run the existing and new pytest suites in isolation. Generate two inventories in separate staging directories using identical settings. Independently reopen the original PDFs to verify page counts and source hashes. Compare stable fields, ignoring only volatile timestamps, run IDs and timings. Check every acceptance criterion and all four manual examples. Never read the answer key to populate an inventory or hardcode expected classifications.
+
+Report exact commands, environment, files changed, artifact locations, tests passed/failed/skipped, document and page totals, route counts, per-document gaps, uncertain pages, measured runtime and memory where available. For every stage include expected, observed, evidence path, PASS/FAIL/PENDING and corrective action. Do not claim visual review when unavailable. Confirm that the Phase 2 reader can consume the result without running extraction. Do not alter live artifacts or model settings. Stop after the handoff report.
+~~~
+

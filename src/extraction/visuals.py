@@ -69,16 +69,46 @@ class PaddleChartVlAdapter:
                 "PaddleOCRVL is not installed; cannot load paddleocr_vl_1_6 chart parser."
             ) from exc
         try:
-            self._model = PaddleOCRVL(device=self.device)
+            paddle_dev = "gpu" if self.device == "cuda" else self.device
+            self._model = PaddleOCRVL(device=paddle_dev)
+        except TypeError:
+            self._model = PaddleOCRVL()
         except Exception as exc:
             raise ModelUnavailableError(
                 f"Failed loading PaddleOCRVL ({type(exc).__name__}: {exc})"
             ) from exc
 
     def parse_chart(self, crop_image: Any, context: Mapping[str, Any]) -> dict[str, Any]:
-        del context
         self._ensure_loaded()
-        return {"raw_result": self._model.predict(crop_image), "observations": []}
+        import numpy as np
+
+        img_input = np.asarray(crop_image.convert("RGB")) if hasattr(crop_image, "convert") else np.asarray(crop_image)
+        raw_results = list(self._model.predict(img_input) or [])
+        texts: list[str] = []
+        for res in raw_results:
+            data = res.json if hasattr(res, "json") else res
+            if isinstance(data, Mapping) and "res" in data:
+                data = data["res"]
+            if isinstance(data, Mapping):
+                for blk in data.get("parsing_res_list") or []:
+                    content = str(blk.get("block_content") or blk.get("text") or "").strip()
+                    if content:
+                        texts.append(content)
+        combined = "\n".join(texts).strip()
+        observations = (
+            [
+                {
+                    "chart_id": context.get("identifier"),
+                    "raw_text": combined,
+                    "value": combined if combined else None,
+                    "value_type": "unresolved" if not combined else "estimate",
+                    "method": self.model_name,
+                }
+            ]
+            if combined
+            else []
+        )
+        return {"raw_text": combined, "observations": observations}
 
     def unload(self) -> None:
         self._model = None

@@ -87,19 +87,25 @@ def validate_inventory(
         pages_by_doc.setdefault(doc_id, set()).add(pdf_page)
 
     missing_pages: list[str] = []
+    unexpected_pages: list[str] = []
     for doc in opened_docs:
         doc_id = str(doc["document_id"])
         expected_set = set(range(1, int(doc["page_count"]) + 1))
         observed_set = pages_by_doc.get(doc_id, set())
         diff = sorted(expected_set - observed_set)
+        extra = sorted(observed_set - expected_set)
         if diff:
             missing_pages.append(f"{doc['relative_path']}: missing pages {diff[:10]}")
+        if extra:
+            unexpected_pages.append(f"{doc['relative_path']}: unexpected pages {extra[:10]}")
 
     integrity_failures: list[str] = []
     if duplicate_pairs:
         integrity_failures.append(f"Duplicate (document_id, pdf_page) pairs: {duplicate_pairs[:10]}")
     if missing_pages:
         integrity_failures.extend(missing_pages)
+    if unexpected_pages:
+        integrity_failures.extend(unexpected_pages)
 
     checks.append(
         {
@@ -110,6 +116,7 @@ def validate_inventory(
                 "unique_pairs": len(seen_pairs),
                 "duplicate_pair_count": len(duplicate_pairs),
                 "documents_with_missing_pages": len(missing_pages),
+                "documents_with_unexpected_pages": len(unexpected_pages),
             },
             "failures": integrity_failures,
         }

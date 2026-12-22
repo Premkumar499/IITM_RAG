@@ -80,3 +80,38 @@ def test_validate_inventory_detects_missing_and_duplicate_pages() -> None:
     ]
     checks = {c["check"]: c for c in validate_inventory(docs, pages, InspectionConfig(expected_reference_pdfs=None, expected_reference_pages=None))}
     assert checks["page_integrity"]["status"] == "FAIL"
+
+
+def test_validate_inventory_detects_unexpected_page_number() -> None:
+    docs = [
+        {
+            "document_id": "doc__1234",
+            "relative_path": "doc.pdf",
+            "page_count": 1,
+            "status": "inspected",
+            "sha256": "abc",
+            "sha256_after": "abc",
+            "source_integrity_ok": True,
+        }
+    ]
+    pages = [
+        {
+            "page_id": "doc__1234:p0002",
+            "document_id": "doc__1234",
+            "page_index": 1,
+            "pdf_page": 2,
+            "status": "inspected",
+            "geometry": {"width_pt": 600.0, "height_pt": 800.0},
+            "routes": ["native_text", "layout"],
+            "reason_codes": ["native_text_present"],
+            "pending_checks": [],
+        }
+    ]
+    checks = {
+        c["check"]: c
+        for c in validate_inventory(
+            docs, pages, InspectionConfig(expected_reference_pdfs=None, expected_reference_pages=None)
+        )
+    }
+    assert checks["page_integrity"]["status"] == "FAIL"
+    assert checks["page_integrity"]["observed"]["documents_with_unexpected_pages"] == 1

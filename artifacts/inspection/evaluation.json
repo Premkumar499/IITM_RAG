@@ -1,6 +1,6 @@
 {
-  "run_id": "47e726e037624f8c9d257d1d7816b1ca",
-  "generated_at_utc": "2026-12-22T13:00:21.341149+00:00",
+  "run_id": "6469f9fd81114c86abcade1fefa99668",
+  "generated_at_utc": "2026-12-22T13:31:51.568323+00:00",
   "overall_status": "PASS_WITH_PENDING",
   "counts": {
     "pass": 7,
@@ -32,7 +32,8 @@
       "observed": {
         "unique_pairs": 1020,
         "duplicate_pair_count": 0,
-        "documents_with_missing_pages": 0
+        "documents_with_missing_pages": 0,
+        "documents_with_unexpected_pages": 0
       },
       "failures": []
     },
@@ -82,8 +83,8 @@
       "status": "PASS",
       "expected": "Identical document IDs, page counts, content candidates, and routes across two runs",
       "observed": {
-        "run_a_id": "47e726e037624f8c9d257d1d7816b1ca",
-        "run_b_id": "a870c85c7e964b0a94c49cb2a0760b1c",
+        "run_a_id": "6469f9fd81114c86abcade1fefa99668",
+        "run_b_id": "2a4b7ab74a2749c1a4154277e87810c1",
         "run_a_pages": 1020,
         "run_b_pages": 1020,
         "identical_stable_fields": true

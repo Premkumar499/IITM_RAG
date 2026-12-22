@@ -66,7 +66,10 @@ class PaddleOcrVlAdapter:
                 "PaddleOCRVL is not installed; cannot load paddleocr_vl_1_6."
             ) from exc
         try:
-            self._pipeline = PaddleOCRVL(device=self.device)
+            paddle_dev = "gpu" if self.device == "cuda" else self.device
+            self._pipeline = PaddleOCRVL(device=paddle_dev)
+        except TypeError:
+            self._pipeline = PaddleOCRVL()
         except Exception as exc:
             raise ModelUnavailableError(
                 f"Failed loading PaddleOCRVL ({type(exc).__name__}: {exc})"
@@ -75,18 +78,36 @@ class PaddleOcrVlAdapter:
     def recognize(self, image_crop: Any, region_meta: Mapping[str, Any]) -> dict[str, Any]:
         del region_meta
         self._ensure_loaded()
-        outputs = self._pipeline.predict(image_crop)
+        import numpy as np
+
+        img_input = np.asarray(image_crop.convert("RGB")) if hasattr(image_crop, "convert") else np.asarray(image_crop)
+        outputs = list(self._pipeline.predict(img_input) or [])
         lines: list[dict[str, Any]] = []
-        for out in outputs or []:
-            text = str(out.get("text") or out.get("rec_text") or "").strip()
-            if not text:
-                continue
-            item: dict[str, Any] = {"text": text}
-            if out.get("bbox") and len(out["bbox"]) == 4:
-                item["bbox_px"] = [float(v) for v in out["bbox"]]
-            if out.get("score") is not None:
-                item["confidence"] = float(out["score"])
-            lines.append(item)
+        for out in outputs:
+            data = out.json if hasattr(out, "json") else out
+            if isinstance(data, Mapping) and "res" in data:
+                data = data["res"]
+            if isinstance(data, Mapping):
+                blocks = data.get("parsing_res_list")
+                if isinstance(blocks, list):
+                    for blk in blocks:
+                        txt = str(blk.get("block_content") or blk.get("text") or "").strip()
+                        if not txt:
+                            continue
+                        item: dict[str, Any] = {"text": txt}
+                        bbox = blk.get("block_bbox") or blk.get("bbox")
+                        if bbox and len(bbox) == 4:
+                            item["bbox_px"] = [float(v) for v in bbox]
+                        lines.append(item)
+                    continue
+                text = str(data.get("text") or data.get("rec_text") or "").strip()
+                if text:
+                    item = {"text": text}
+                    if data.get("bbox") and len(data["bbox"]) == 4:
+                        item["bbox_px"] = [float(v) for v in data["bbox"]]
+                    if data.get("score") is not None:
+                        item["confidence"] = float(data["score"])
+                    lines.append(item)
         return {"lines": lines, "full_text": "\n".join(ln["text"] for ln in lines)}
 
     def unload(self) -> None:
@@ -121,9 +142,26 @@ class PaddleOcrStandardAdapter:
     def recognize(self, image_crop: Any, region_meta: Mapping[str, Any]) -> dict[str, Any]:
         del region_meta
         self._ensure_loaded()
-        raw = self._ocr.ocr(image_crop)
+        import numpy as np
+
+        img_input = np.asarray(image_crop.convert("RGB")) if hasattr(image_crop, "convert") else np.asarray(image_crop)
+        raw = self._ocr.ocr(img_input)
         lines: list[dict[str, Any]] = []
         for block in raw or []:
+            if isinstance(block, Mapping) and "rec_texts" in block:
+                texts = block.get("rec_texts") or []
+                scores = block.get("rec_scores") or []
+                polys = block.get("rec_polys") or block.get("dt_polys") or []
+                for idx, txt in enumerate(texts):
+                    item: dict[str, Any] = {"text": str(txt)}
+                    if idx < len(polys) and polys[idx] is not None:
+                        xs = [float(pt[0]) for pt in polys[idx]]
+                        ys = [float(pt[1]) for pt in polys[idx]]
+                        item["bbox_px"] = [min(xs), min(ys), max(xs), max(ys)]
+                    if idx < len(scores) and scores[idx] is not None:
+                        item["confidence"] = float(scores[idx])
+                    lines.append(item)
+                continue
             for entry in block or []:
                 poly, rec = entry
                 text, conf = rec[0], rec[1]

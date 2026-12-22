@@ -25,6 +25,7 @@ class ExtractionConfig:
     inspection_dir: Path = Path("artifacts/inspection")
     output_root: Path = Path("artifacts/extraction")
     layout_backend: str = "docling_heron_onnx"
+    layout_model_dir: Path | None = None
     ocr_backend: str = "paddleocr_vl_1_6"
     chart_backend: str = "paddleocr_vl_1_6"
     table_backend: str = "pdfplumber"
@@ -64,6 +65,7 @@ class ExtractionConfig:
             "inspection_dir": str(self.inspection_dir),
             "output_root": str(self.output_root),
             "layout_backend": self.layout_backend,
+            "layout_model_dir": str(self.layout_model_dir) if self.layout_model_dir else None,
             "ocr_backend": self.ocr_backend,
             "chart_backend": self.chart_backend,
             "table_backend": self.table_backend,
@@ -86,6 +88,7 @@ class ExtractionConfig:
         """Compute deterministic fingerprint for checkpoint compatibility checks."""
         stable_fields = {
             "layout_backend": self.layout_backend,
+            "layout_model_dir": str(self.layout_model_dir) if self.layout_model_dir else None,
             "ocr_backend": self.ocr_backend,
             "chart_backend": self.chart_backend,
             "table_backend": self.table_backend,

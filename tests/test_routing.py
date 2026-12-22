@@ -149,3 +149,39 @@ def test_failed_page_routes_to_review_only() -> None:
     assert res["text_source"] == "unknown"
     assert res["routes"] == ["review"]
     assert "page_inspection_failed" in res["reason_codes"]
+
+
+def test_49_vs_50_char_boundary_and_vector_only_graphics() -> None:
+    cfg = InspectionConfig()
+    sig_49 = _base_signals(
+        stripped_char_count=49,
+        low_text_flag=True,
+        text_quality="minimal",
+        path_object_count=1,
+    )
+    res_49 = choose_routes(sig_49, cfg)
+    assert res_49["text_source"] == "minimal_or_none"
+    assert "review" in res_49["routes"]
+
+    sig_50 = _base_signals(
+        stripped_char_count=50,
+        low_text_flag=False,
+        text_quality="usable",
+        path_object_count=1,
+    )
+    res_50 = choose_routes(sig_50, cfg)
+    assert res_50["text_source"] == "native_text"
+    assert res_50["routes"] == ["native_text", "layout"]
+
+    # Vector-only graphics (no text, no raster images, substantial vector paths)
+    sig_vec = _base_signals(
+        stripped_char_count=0,
+        low_text_flag=True,
+        text_quality="empty",
+        image_object_count=0,
+        path_object_count=40,
+    )
+    res_vec = choose_routes(sig_vec, cfg)
+    assert "visual" in res_vec["content_candidates"]
+    assert "visual" in res_vec["routes"]
+    assert "review" in res_vec["routes"]

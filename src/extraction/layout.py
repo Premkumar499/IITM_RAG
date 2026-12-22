@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import os
 import re
 import struct
 import zlib
@@ -92,25 +93,38 @@ class DoclingHeronOnnxAdapter:
             raise MissingDependencyError(
                 "onnxruntime is required for docling_heron_onnx layout detection."
             ) from exc
-        try:
-            from docling_ibm_models.layoutmodel.layout_predictor import LayoutPredictor
-        except ImportError as exc:
+
+        predictor_cls = None
+        for mod_name in (
+            "docling_onnx_models.layoutmodel.layout_predictor",
+            "docling_ibm_models.layoutmodel.layout_predictor",
+        ):
+            try:
+                mod = __import__(mod_name, fromlist=["LayoutPredictor"])
+                predictor_cls = getattr(mod, "LayoutPredictor")
+                break
+            except ImportError:
+                continue
+
+        if predictor_cls is None:
             raise MissingDependencyError(
-                "docling-ibm-models is not installed; cannot load docling_heron_onnx."
-            ) from exc
-        if self.model_path is not None and not self.model_path.exists():
+                "Neither docling-onnx-models nor docling-ibm-models is installed; cannot load docling_heron_onnx."
+            )
+
+        resolved_path = self.model_path
+        if resolved_path is None and os.environ.get("DOCLING_HERON_MODEL_DIR"):
+            resolved_path = Path(os.environ["DOCLING_HERON_MODEL_DIR"])
+
+        if resolved_path is None:
             raise ModelUnavailableError(
-                f"Configured Heron ONNX model path not found: {self.model_path}"
+                "Heron ONNX model directory is not configured (--layout-model-dir or DOCLING_HERON_MODEL_DIR); refusing implicit model download."
+            )
+        if not resolved_path.exists():
+            raise ModelUnavailableError(
+                f"Configured Heron ONNX model path not found: {resolved_path}"
             )
         try:
-            artifact_dir = str(self.model_path) if self.model_path else ""
-            if not artifact_dir:
-                raise ModelUnavailableError(
-                    "Heron ONNX artifact_path is not configured; refusing implicit model download."
-                )
-            self._predictor = LayoutPredictor(artifact_path=artifact_dir, device=self.device)
-        except ModelUnavailableError:
-            raise
+            self._predictor = predictor_cls(artifact_path=str(resolved_path), device=self.device)
         except Exception as exc:
             raise ModelUnavailableError(
                 f"Failed loading docling_heron_onnx ({type(exc).__name__}: {exc})"
@@ -119,21 +133,28 @@ class DoclingHeronOnnxAdapter:
     def detect(self, image: Any, page_meta: Mapping[str, Any]) -> list[dict[str, Any]]:
         del page_meta
         self._ensure_loaded()
-        predictions = list(self._predictor.predict(image))
+        if hasattr(self._predictor, "predict_batch"):
+            batch = self._predictor.predict_batch([image])
+            predictions = list(batch[0]) if batch else []
+        else:
+            predictions = list(self._predictor.predict(image))
+
         regions: list[dict[str, Any]] = []
         for pred in predictions:
-            regions.append(
-                {
-                    "label": str(pred.get("label", "unknown")).lower(),
-                    "bbox": [
-                        float(pred["l"]),
-                        float(pred["t"]),
-                        float(pred["r"]),
-                        float(pred["b"]),
-                    ],
-                    "score": float(pred["confidence"]) if "confidence" in pred else None,
-                }
-            )
+            if isinstance(pred, Mapping):
+                label = str(pred.get("label", "unknown")).lower()
+                box = [float(pred["l"]), float(pred["t"]), float(pred["r"]), float(pred["b"])]
+                conf = float(pred["confidence"]) if "confidence" in pred and pred["confidence"] is not None else None
+            else:
+                label = str(getattr(pred, "label", "unknown")).lower()
+                bbox_obj = getattr(pred, "bounding_box", None)
+                if bbox_obj is not None:
+                    box = [float(bbox_obj.l), float(bbox_obj.t), float(bbox_obj.r), float(bbox_obj.b)]
+                else:
+                    box = [float(getattr(pred, "l")), float(getattr(pred, "t")), float(getattr(pred, "r")), float(getattr(pred, "b"))]
+                raw_conf = getattr(pred, "confidence", None)
+                conf = float(raw_conf) if raw_conf is not None else None
+            regions.append({"label": label, "bbox": box, "score": conf})
         return regions
 
     def unload(self) -> None:
@@ -168,17 +189,36 @@ class PPStructureLayoutAdapter:
     def detect(self, image: Any, page_meta: Mapping[str, Any]) -> list[dict[str, Any]]:
         del page_meta
         self._ensure_loaded()
-        results = self._engine.predict(image)
+        import numpy as np
+
+        img_input = np.asarray(image.convert("RGB")) if hasattr(image, "convert") else np.asarray(image)
+        results = self._engine.predict(img_input)
         regions: list[dict[str, Any]] = []
         for item in results or []:
-            bbox = item.get("bbox") or item.get("block_bbox")
+            data = item.json if hasattr(item, "json") else item
+            if isinstance(data, Mapping) and "res" in data:
+                data = data["res"]
+            if isinstance(data, Mapping) and "layout_det_res" in data:
+                boxes = (data["layout_det_res"] or {}).get("boxes") or []
+                for b in boxes:
+                    coord = b.get("coordinate") or b.get("bbox")
+                    if coord and len(coord) == 4:
+                        regions.append(
+                            {
+                                "label": str(b.get("label") or "unknown").lower(),
+                                "bbox": [float(v) for v in coord],
+                                "score": float(b["score"]) if b.get("score") is not None else None,
+                            }
+                        )
+                continue
+            bbox = data.get("bbox") or data.get("block_bbox") if isinstance(data, Mapping) else None
             if not bbox or len(bbox) != 4:
                 continue
             regions.append(
                 {
-                    "label": str(item.get("label") or item.get("block_label") or "unknown").lower(),
+                    "label": str(data.get("label") or data.get("block_label") or "unknown").lower(),
                     "bbox": [float(v) for v in bbox],
-                    "score": float(item["score"]) if item.get("score") is not None else None,
+                    "score": float(data["score"]) if data.get("score") is not None else None,
                 }
             )
         return regions
@@ -190,9 +230,10 @@ class PPStructureLayoutAdapter:
 def build_layout_detector(config: ExtractionConfig) -> LayoutDetectorAdapter:
     """Construct the single configured primary layout detector."""
     if config.layout_backend == "docling_heron_onnx":
-        return DoclingHeronOnnxAdapter(device=config.device)
+        return DoclingHeronOnnxAdapter(device=config.device, model_path=config.layout_model_dir)
     if config.layout_backend == "pp_structure_v3":
-        return PPStructureLayoutAdapter(device=config.device)
+        paddle_dev = "gpu" if config.device == "cuda" else config.device
+        return PPStructureLayoutAdapter(device=paddle_dev)
     raise ValueError(f"Unsupported layout_backend: {config.layout_backend}")
 
 

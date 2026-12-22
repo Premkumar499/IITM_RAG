@@ -53,6 +53,17 @@ REFERENCE_SAMPLE_PAGES: tuple[tuple[str, int], ...] = (
 )
 
 
+def _get_peak_vram_mb() -> float | None:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return round(torch.cuda.max_memory_allocated() / (1024.0 * 1024.0), 2)
+    except Exception:
+        pass
+    return None
+
+
 def _get_peak_rss_mb() -> float | None:
     try:
         import resource
@@ -137,7 +148,7 @@ def reconcile_evidence(
         "reason": reason,
         "elapsed_ms": round(elapsed_ms, 2),
         "peak_rss_mb": _get_peak_rss_mb(),
-        "peak_vram_mb": None,
+        "peak_vram_mb": _get_peak_vram_mb(),
         "regions": list(regions),
         "evidence": all_evidence,
         "errors": list(errors),
@@ -560,6 +571,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--inspect-only", action="store_true", help="Read-only audit of an existing run directory.")
     parser.add_argument("--device", type=str, default="cpu", choices=("cpu", "cuda"))
     parser.add_argument("--layout-backend", type=str, default="docling_heron_onnx", choices=("docling_heron_onnx", "pp_structure_v3"))
+    parser.add_argument("--layout-model-dir", type=Path, default=None, help="Local directory containing Docling Heron ONNX weights.")
     parser.add_argument("--ocr-backend", type=str, default="paddleocr_vl_1_6", choices=("paddleocr_vl_1_6", "paddleocr"))
     parser.add_argument("--chart-backend", type=str, default="paddleocr_vl_1_6", choices=("paddleocr_vl_1_6", "pp_chart2table"))
     parser.add_argument("--no-vlm-fallback", action="store_true")
@@ -587,6 +599,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         inspection_dir=args.inspection_dir,
         output_root=args.output_root,
         layout_backend=args.layout_backend,
+        layout_model_dir=args.layout_model_dir,
         ocr_backend=args.ocr_backend,
         chart_backend=args.chart_backend,
         vlm_fallback_backend=None if args.no_vlm_fallback else "qwen3_5_4b",

@@ -595,6 +595,9 @@ def inspect_document(
     sha256_after = hash_file(resolved_path, chunk_size=cfg.hash_chunk_size_bytes)
     doc_record["sha256_after"] = sha256_after
     doc_record["source_integrity_ok"] = sha256_before == sha256_after
+    if not doc_record["source_integrity_ok"]:
+        doc_record["status"] = "failed"
+        doc_record["error"] = "SourceIntegrityError: Source file hash changed during inspection."
 
     return doc_record, pages
 
@@ -683,6 +686,15 @@ def build_review_queue(
             )
 
     return queue
+
+
+def _get_peak_rss_mb() -> float | None:
+    try:
+        import resource
+
+        return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 2)
+    except Exception:
+        return None
 
 
 def build_summary(
@@ -788,6 +800,7 @@ def build_summary(
         "run_id": run_id,
         "generated_at_utc": _utc_now_iso(),
         "elapsed_seconds": round(elapsed_seconds, 3),
+        "peak_rss_mb": _get_peak_rss_mb(),
         "config": config.to_dict(),
         "totals": {
             "discovered_pdfs": len(documents),
@@ -867,18 +880,20 @@ def write_artifacts(results: Mapping[str, Any], output_dir: Path) -> dict[str, P
     paths: dict[str, Path] = {
         "document_inventory": out_dir / "document_inventory.json",
         "page_inventory": out_dir / "page_inventory.jsonl",
-        "inspection_summary": out_dir / "inspection_summary.json",
         "review_queue": out_dir / "review_queue.jsonl",
+        "inspection_summary": out_dir / "inspection_summary.json",
     }
 
     _atomic_write_text(paths["document_inventory"], _format_json(doc_inventory_payload))
     _atomic_write_text(paths["page_inventory"], _format_jsonl(page_records_with_run))
-    _atomic_write_text(paths["inspection_summary"], _format_json(results["summary"]))
     _atomic_write_text(paths["review_queue"], _format_jsonl(review_records_with_run))
 
     if "evaluation" in results and results["evaluation"] is not None:
         paths["evaluation"] = out_dir / "evaluation.json"
         _atomic_write_text(paths["evaluation"], _format_json(results["evaluation"]))
+
+    # Write inspection_summary.json last as the completion marker.
+    _atomic_write_text(paths["inspection_summary"], _format_json(results["summary"]))
 
     return paths
 
@@ -894,6 +909,10 @@ def inspect_corpus(
     started = time.perf_counter()
 
     pdf_paths = discover_pdfs(cfg.input_dir, cfg)
+    if not pdf_paths:
+        raise FileNotFoundError(
+            f"No PDF files found under input directory: {cfg.input_dir}"
+        )
     documents: list[dict[str, Any]] = []
     pages: list[dict[str, Any]] = []
 
@@ -998,11 +1017,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         low_text_char_threshold=args.low_text_threshold,
     )
     LOGGER.info("Starting Phase 1 inspection on %s", config.input_dir)
-    results = inspect_corpus(
-        config=config,
-        write_output=True,
-        run_evaluation=not args.no_eval,
-    )
+    try:
+        results = inspect_corpus(
+            config=config,
+            write_output=True,
+            run_evaluation=not args.no_eval,
+        )
+    except (FileNotFoundError, NotADirectoryError) as exc:
+        LOGGER.error("Input validation failed: %s", exc)
+        return 1
     totals = results["summary"]["totals"]
     LOGGER.info(
         "Completed run_id=%s in %.2fs: pdfs=%d opened=%d failed=%d pages=%d low_text=%d review_queue=%d",

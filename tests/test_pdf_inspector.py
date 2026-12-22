@@ -11,6 +11,8 @@ from src.inspection.pdf_inspector import (
     extract_structure_signals,
     inspect_corpus,
     inspect_document,
+    main as inspector_main,
+    write_artifacts,
 )
 from tests.conftest import (
     build_mixed_chart_pdf,
@@ -157,3 +159,37 @@ def test_artifact_output_consistency_and_reproducibility(tmp_path: Path) -> None
     assert all(rec["run_id"] == run2["run_id"] for rec in page_lines)
     assert run1["pages"][0]["routes"] == run2["pages"][0]["routes"]
     assert run1["pages"][1]["routes"] == run2["pages"][1]["routes"]
+
+
+def test_missing_or_empty_input_dir_returns_nonzero_exit(tmp_path: Path) -> None:
+    missing_dir = tmp_path / "does_not_exist"
+    empty_dir = tmp_path / "empty"
+    empty_dir.mkdir()
+    out_dir = tmp_path / "out"
+
+    assert inspector_main(["--input-dir", str(missing_dir), "--output-dir", str(out_dir)]) != 0
+    assert inspector_main(["--input-dir", str(empty_dir), "--output-dir", str(out_dir)]) != 0
+
+
+def test_summary_is_written_last_as_completion_marker(tmp_path: Path, monkeypatch: object) -> None:
+    build_text_pdf(tmp_path / "a.pdf", [["Page one text content long enough for usable native text."]])
+    cfg = InspectionConfig(
+        input_dir=tmp_path,
+        output_dir=tmp_path / "out",
+        expected_reference_pdfs=None,
+        expected_reference_pages=None,
+    )
+    results = inspect_corpus(cfg, write_output=False, run_evaluation=True)
+    write_order: list[str] = []
+
+    import src.inspection.pdf_inspector as mod
+
+    orig_write = mod._atomic_write_text
+
+    def tracking_write(target: Path, content: str) -> None:
+        write_order.append(target.name)
+        orig_write(target, content)
+
+    monkeypatch.setattr(mod, "_atomic_write_text", tracking_write)  # type: ignore[attr-defined]
+    write_artifacts(results, cfg.output_dir)
+    assert write_order[-1] == "inspection_summary.json"
