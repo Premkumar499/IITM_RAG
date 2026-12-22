@@ -1,0 +1,328 @@
+{
+  "run_id": "47e726e037624f8c9d257d1d7816b1ca",
+  "generated_at_utc": "2026-12-22T13:00:17.299449+00:00",
+  "elapsed_seconds": 3.907,
+  "config": {
+    "input_dir": "Data",
+    "output_dir": "artifacts/inspection",
+    "coordinate_convention": "top_left_points",
+    "low_text_char_threshold": 50,
+    "scan_image_coverage_threshold": 0.55,
+    "meaningful_image_coverage_threshold": 0.03,
+    "substantial_vector_path_threshold": 25,
+    "table_grid_path_threshold": 12,
+    "min_aligned_numeric_rows_for_table": 3,
+    "text_preview_max_chars": 160,
+    "hash_chunk_size_bytes": 1048576,
+    "expected_reference_pdfs": 10,
+    "expected_reference_pages": 1020,
+    "excluded_name_patterns": [
+      "practice_questions*",
+      "practice_answers*",
+      "*_notes*",
+      "notes.*"
+    ],
+    "excluded_dirs": [
+      ".git",
+      ".venv",
+      "__pycache__",
+      ".pytest_cache",
+      "artifacts",
+      ".ipynb_checkpoints"
+    ]
+  },
+  "totals": {
+    "discovered_pdfs": 10,
+    "opened_pdfs": 10,
+    "failed_pdfs": 0,
+    "duplicate_groups": 0,
+    "total_pages": 1020,
+    "inspected_pages": 1020,
+    "failed_pages": 0,
+    "low_text_pages": 74,
+    "chart_caption_pages": 204,
+    "table_caption_pages": 119,
+    "review_routed_pages": 54,
+    "review_queue_records": 628
+  },
+  "text_source_counts": {
+    "image_only": 20,
+    "minimal_or_none": 54,
+    "native_text": 946
+  },
+  "content_candidate_counts": {
+    "blank_or_divider": 54,
+    "chart": 204,
+    "scan": 20,
+    "table": 221,
+    "text": 946,
+    "visual": 260
+  },
+  "route_counts": {
+    "layout": 1020,
+    "native_text": 946,
+    "ocr": 20,
+    "review": 54,
+    "table": 221,
+    "visual": 464
+  },
+  "reason_code_counts": {
+    "aligned_numeric_columns_detected": 7,
+    "chart_caption_detected": 204,
+    "explicit_blank_notice": 5,
+    "large_raster_image_detected": 20,
+    "low_text_below_threshold": 74,
+    "low_text_with_visual_objects": 19,
+    "minor_text_encoding_artifacts": 140,
+    "native_text_present": 946,
+    "no_native_text": 38,
+    "no_visual_objects": 30,
+    "prose_caption_reference_only": 24,
+    "raster_image_present": 71,
+    "substantial_vector_graphics": 340,
+    "table_caption_detected": 119,
+    "table_grid_and_numeric_rows_detected": 166,
+    "table_grid_paths_detected": 46,
+    "whitespace_only_text_objects": 8
+  },
+  "per_document": [
+    {
+      "document_id": "annexure_scanned__dda1ae2b",
+      "filename": "annexure_scanned.pdf",
+      "relative_path": "annexure_scanned.pdf",
+      "status": "inspected",
+      "page_count": 20,
+      "inspected_page_count": 20,
+      "failed_page_count": 0,
+      "low_text_pages": 20,
+      "route_counts": {
+        "layout": 20,
+        "ocr": 20
+      },
+      "content_candidate_counts": {
+        "scan": 20
+      },
+      "error": null
+    },
+    {
+      "document_id": "cag_report08_vivad_se_vishwas_p1_150__e8844fa7",
+      "filename": "cag_report08_vivad_se_vishwas_p1-150.pdf",
+      "relative_path": "cag_report08_vivad_se_vishwas_p1-150.pdf",
+      "status": "inspected",
+      "page_count": 150,
+      "inspected_page_count": 150,
+      "failed_page_count": 0,
+      "low_text_pages": 9,
+      "route_counts": {
+        "layout": 150,
+        "native_text": 141,
+        "review": 9,
+        "table": 17,
+        "visual": 105
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 9,
+        "chart": 8,
+        "table": 17,
+        "text": 141,
+        "visual": 97
+      },
+      "error": null
+    },
+    {
+      "document_id": "cag_report32_unexplained_transactions__df0a08ff",
+      "filename": "cag_report32_unexplained_transactions.pdf",
+      "relative_path": "cag_report32_unexplained_transactions.pdf",
+      "status": "inspected",
+      "page_count": 140,
+      "inspected_page_count": 140,
+      "failed_page_count": 0,
+      "low_text_pages": 15,
+      "route_counts": {
+        "layout": 140,
+        "native_text": 125,
+        "review": 15,
+        "table": 29,
+        "visual": 20
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 15,
+        "chart": 5,
+        "table": 29,
+        "text": 125,
+        "visual": 15
+      },
+      "error": null
+    },
+    {
+      "document_id": "cag_sikkim_state_finances_2024_25__4edccf1d",
+      "filename": "cag_sikkim_state_finances_2024-25.pdf",
+      "relative_path": "cag_sikkim_state_finances_2024-25.pdf",
+      "status": "inspected",
+      "page_count": 147,
+      "inspected_page_count": 147,
+      "failed_page_count": 0,
+      "low_text_pages": 12,
+      "route_counts": {
+        "layout": 147,
+        "native_text": 135,
+        "review": 12,
+        "table": 79,
+        "visual": 90
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 12,
+        "chart": 36,
+        "table": 79,
+        "text": 135,
+        "visual": 54
+      },
+      "error": null
+    },
+    {
+      "document_id": "es2023_24_money_prices__32e81e55",
+      "filename": "es2023-24_money_prices.pdf",
+      "relative_path": "es2023-24_money_prices.pdf",
+      "status": "inspected",
+      "page_count": 66,
+      "inspected_page_count": 66,
+      "failed_page_count": 0,
+      "low_text_pages": 2,
+      "route_counts": {
+        "layout": 66,
+        "native_text": 64,
+        "review": 2,
+        "table": 6,
+        "visual": 28
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 2,
+        "chart": 25,
+        "table": 6,
+        "text": 64,
+        "visual": 3
+      },
+      "error": null
+    },
+    {
+      "document_id": "es2023_24_state_economy_external__e713bcb8",
+      "filename": "es2023-24_state_economy_external.pdf",
+      "relative_path": "es2023-24_state_economy_external.pdf",
+      "status": "inspected",
+      "page_count": 88,
+      "inspected_page_count": 88,
+      "failed_page_count": 0,
+      "low_text_pages": 1,
+      "route_counts": {
+        "layout": 88,
+        "native_text": 87,
+        "review": 1,
+        "table": 8,
+        "visual": 59
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 1,
+        "chart": 59,
+        "table": 8,
+        "text": 87
+      },
+      "error": null
+    },
+    {
+      "document_id": "es2024_25_money_prices_organizer_modifie__5305829b",
+      "filename": "es2024-25_money_prices_ORGANIZER-MODIFIED.pdf",
+      "relative_path": "es2024-25_money_prices_ORGANIZER-MODIFIED.pdf",
+      "status": "inspected",
+      "page_count": 60,
+      "inspected_page_count": 60,
+      "failed_page_count": 0,
+      "low_text_pages": 1,
+      "route_counts": {
+        "layout": 60,
+        "native_text": 59,
+        "review": 1,
+        "table": 3,
+        "visual": 25
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 1,
+        "chart": 24,
+        "table": 3,
+        "text": 59,
+        "visual": 1
+      },
+      "error": null
+    },
+    {
+      "document_id": "es2024_25_state_economy_external__6e81d3c9",
+      "filename": "es2024-25_state_economy_external.pdf",
+      "relative_path": "es2024-25_state_economy_external.pdf",
+      "status": "inspected",
+      "page_count": 72,
+      "inspected_page_count": 72,
+      "failed_page_count": 0,
+      "low_text_pages": 1,
+      "route_counts": {
+        "layout": 72,
+        "native_text": 71,
+        "review": 1,
+        "table": 2,
+        "visual": 47
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 1,
+        "chart": 47,
+        "table": 2,
+        "text": 71
+      },
+      "error": null
+    },
+    {
+      "document_id": "kerala_budget_in_brief_2026_27__99f5acf4",
+      "filename": "kerala_budget_in_brief_2026-27.pdf",
+      "relative_path": "kerala_budget_in_brief_2026-27.pdf",
+      "status": "inspected",
+      "page_count": 138,
+      "inspected_page_count": 138,
+      "failed_page_count": 0,
+      "low_text_pages": 8,
+      "route_counts": {
+        "layout": 138,
+        "native_text": 130,
+        "review": 8,
+        "table": 77,
+        "visual": 78
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 8,
+        "table": 77,
+        "text": 130,
+        "visual": 78
+      },
+      "error": null
+    },
+    {
+      "document_id": "kerala_budget_speech_2026_27__861a4929",
+      "filename": "kerala_budget_speech_2026-27.pdf",
+      "relative_path": "kerala_budget_speech_2026-27.pdf",
+      "status": "inspected",
+      "page_count": 139,
+      "inspected_page_count": 139,
+      "failed_page_count": 0,
+      "low_text_pages": 5,
+      "route_counts": {
+        "layout": 139,
+        "native_text": 134,
+        "review": 5,
+        "visual": 12
+      },
+      "content_candidate_counts": {
+        "blank_or_divider": 5,
+        "text": 134,
+        "visual": 12
+      },
+      "error": null
+    }
+  ],
+  "errors": []
+}

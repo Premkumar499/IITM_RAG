@@ -1,0 +1,78 @@
+{
+  "description": "Evaluation-only ground truth checks for Phase 2 sample verification. Never imported by extraction code.",
+  "sample_cases": [
+    {
+      "filename": "es2024-25_money_prices_ORGANIZER-MODIFIED.pdf",
+      "pdf_page": 54,
+      "printed_page": "126",
+      "check_type": "chart",
+      "expected_observations": [
+        {
+          "chart_id": "IV.12",
+          "series": "India",
+          "entity": "onion",
+          "period": "2021-22",
+          "value": "31.7",
+          "unit": "million tonnes"
+        },
+        {
+          "chart_id": "IV.13",
+          "series": "India",
+          "entity": "tomato",
+          "period": "2023-24",
+          "value": "21.3",
+          "unit": "million tonnes"
+        }
+      ]
+    },
+    {
+      "filename": "annexure_scanned.pdf",
+      "pdf_page": 6,
+      "printed_page": "95",
+      "check_type": "table",
+      "expected_cells": [
+        {
+          "row_header": "535 mm non-bituminous provision",
+          "column_header": "Department executed",
+          "value": "360",
+          "qualifier": "Existing",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "filename": "cag_report08_vivad_se_vishwas_p1-150.pdf",
+      "pdf_page": 98,
+      "printed_page": "82",
+      "check_type": "table",
+      "expected_cells": [
+        {
+          "row_header": "Total cases",
+          "column_header": "Amount locked (₹ in crore)",
+          "value": "10,08,558",
+          "qualifier": "",
+          "unit": "₹ in crore"
+        }
+      ]
+    },
+    {
+      "filename": "es2023-24_state_economy_external.pdf",
+      "pdf_page": 61,
+      "printed_page": "127",
+      "check_type": "text",
+      "required_substrings": [
+        "USD 554.5 million",
+        "India’s exports to Mauritius"
+      ]
+    },
+    {
+      "filename": "kerala_budget_speech_2026-27.pdf",
+      "pdf_page": 120,
+      "check_type": "text",
+      "required_substrings": [
+        "32 crore",
+        "95.85 crore"
+      ]
+    }
+  ]
+}
